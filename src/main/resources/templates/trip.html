@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Trip Details</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #05050a 0%, #0d1229 50%, #1a0b2e 100%);
+            --glass: rgba(30, 41, 59, 0.6);
+            --accent: #8b5cf6;
+            --secondary: #0ea5e9;
+            --gold: #fbbf24;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            color: #f8fafc;
+            min-height: 100vh;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .glass-card {
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            color: #ffffff !important;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .ai-card {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(14, 165, 233, 0.1)) !important;
+            border-left: 4px solid var(--accent) !important;
+        }
+
+        .stat-card {
+            border-top: 4px solid var(--accent);
+            text-align: center;
+        }
+
+        .form-control,
+        .form-select,
+        .input-group-text {
+            background: rgba(15, 23, 42, 0.8) !important;
+            border: 1px solid rgba(255, 255, 255, 0.1) !important;
+            color: white !important;
+        }
+
+        .table-custom th {
+            color: var(--secondary);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-brand {
+            background: linear-gradient(45deg, var(--accent), var(--secondary));
+            border: none;
+            color: white;
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container py-4">
+
+        <div
+            class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom border-white border-opacity-10">
+            <a th:href="@{/dashboard}" class="btn btn-outline-light btn-sm rounded-pill px-3">← Back to Dashboard</a>
+            <h4 class="mb-0 fw-bold" style="color: var(--gold);" th:text="${trip.name}">Trip Name</h4>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-8">
+
+                <div class="glass-card ai-card">
+                    <span class="section-title" style="color: var(--accent) !important;">🧠 AI Assistant</span>
+                    <p class="mb-0" style="font-style: italic; color: #cbd5e1;" th:text="${aiAdvice}">Loading...</p>
+                </div>
+
+                <div class="glass-card">
+                    <span class="section-title">💸 Add Expense</span>
+                    <form th:action="@{/addExpense}" method="post" class="row g-2">
+                        <input type="hidden" name="tripId" th:value="${trip.id}">
+
+                        <div class="col-md-3">
+                            <select class="form-select" name="category" required>
+                                <option value="Travel">Travel</option>
+                                <option value="Food">Food</option>
+                                <option value="Stay">Stay</option>
+                                <option value="Others">Others</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-3">
+                            <input class="form-control" name="amount" type="number" step="0.01" placeholder="Amount"
+                                required>
+                        </div>
+
+                        <div class="col-md-4">
+                            <input class="form-control" name="description" placeholder="Notes...">
+                        </div>
+
+                        <div class="col-md-2">
+                            <button class="btn btn-brand w-100">Add</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="glass-card">
+                    <span class="section-title">📜 Expense History</span>
+                    <div class="table-responsive">
+                        <table class="table table-custom text-white">
+                            <thead>
+                                <tr>
+                                    <th>Category</th>
+                                    <th>Amount</th>
+                                    <th>Notes</th>
+                                    <th class="text-end">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="e : ${trip.expenses}">
+                                    <td th:text="${e.category}"></td>
+                                    <td th:text="'₹' + ${e.amount}"></td>
+                                    <td th:text="${e.description}" class="small text-muted"></td>
+                                    <td class="text-end">
+                                        <div class="d-flex gap-2 justify-content-end">
+                                            <button class="btn btn-sm btn-outline-info" type="button"
+                                                th:data-id="${e.id}" th:data-category="${e.category}"
+                                                th:data-amount="${e.amount}" th:data-description="${e.description}"
+                                                onclick="openEditModal(this)">
+                                                ✏️
+                                            </button>
+
+                                            <form th:action="@{/deleteExpense}" method="post" style="display:inline;">
+                                                <input type="hidden" name="id" th:value="${e.id}">
+                                                <input type="hidden" name="tripId" th:value="${trip.id}">
+                                                <button class="btn btn-sm btn-outline-danger"
+                                                    onclick="return confirm('Delete this expense?')">🗑</button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="col-lg-4">
+                <div class="glass-card stat-card">
+                    <span class="section-title">Remaining Budget</span>
+                    <h2 th:text="'₹' + ${remaining}"></h2>
+                    <div class="row">
+                        <div class="col-6">
+                            Budget: <span th:text="'₹' + ${trip.budget}"></span>
+                        </div>
+                        <div class="col-6">
+                            Spent: <span th:text="'₹' + ${total}"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card text-center">
+                    <span class="section-title">Spending Split</span>
+                    <div style="height:200px;">
+                        <canvas id="chart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="editModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content glass-card" style="background: #1e293b; border: 1px solid rgba(255,255,255,0.2);">
+                <div class="modal-header border-0">
+                    <h5 class="modal-title text-white">Update Expense</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form th:action="@{/updateExpense}" method="post">
+                    <div class="modal-body">
+                        <input type="hidden" name="id" id="editId">
+                        <input type="hidden" name="tripId" th:value="${trip.id}">
+
+                        <div class="mb-3">
+                            <label class="form-label small text-muted">Category</label>
+                            <select class="form-select" name="category" id="editCategory" required>
+                                <option value="Travel">Travel</option>
+                                <option value="Food">Food</option>
+                                <option value="Stay">Stay</option>
+                                <option value="Others">Others</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small text-muted">Amount</label>
+                            <input type="number" step="0.01" class="form-control" name="amount" id="editAmount"
+                                required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small text-muted">Notes</label>
+                            <input type="text" class="form-control" name="description" id="editDescription">
+                        </div>
+                    </div>
+                    <div class="modal-footer border-0">
+                        <button type="button" class="btn btn-sm btn-outline-light"
+                            data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-sm btn-brand px-4">Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        function openEditModal(button) {
+            const id = button.getAttribute('data-id');
+            const category = button.getAttribute('data-category');
+            const amount = button.getAttribute('data-amount');
+            const description = button.getAttribute('data-description');
+
+            document.getElementById('editId').value = id;
+            document.getElementById('editCategory').value = category;
+            document.getElementById('editAmount').value = amount;
+            document.getElementById('editDescription').value = description;
+
+            const myModal = new bootstrap.Modal(document.getElementById('editModal'));
+            myModal.show();
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            const categoryTotals = {};
+            let grandTotal = 0;
+            const rows = document.querySelectorAll('.table-custom tbody tr');
+
+            rows.forEach(row => {
+                const cells = row.querySelectorAll('td');
+                if (cells.length >= 2) {
+                    const cat = cells[0].innerText.trim();
+                    const amtText = cells[1].innerText.replace(/[₹,]/g, '').trim();
+                    const amt = parseFloat(amtText) || 0;
+                    if (amt > 0) {
+                        categoryTotals[cat] = (categoryTotals[cat] || 0) + amt;
+                        grandTotal += amt;
+                    }
+                }
+            });
+
+            const ctx = document.getElementById('chart')?.getContext('2d');
+            if (ctx && grandTotal > 0) {
+                new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: Object.keys(categoryTotals),
+                        datasets: [{
+                            data: Object.values(categoryTotals),
+                            backgroundColor: ['#8b5cf6', '#0ea5e9', '#fbbf24', '#f43f5e', '#10b981']
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                labels: { color: 'white' }
+                            }
+                        }
+                    }
+                });
+            } else if (document.getElementById('chart')) {
+                document.getElementById('chart').parentNode.innerHTML = "<p class='text-muted mt-5'>No expenses recorded yet.</p>";
+            }
+        });
+    </script>
+</body>
+
+</html>

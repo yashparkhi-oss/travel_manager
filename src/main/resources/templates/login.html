@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Login - Travel Manager</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #05050a 0%, #0d1229 50%, #1a0b2e 100%);
+            --glass: rgba(30, 41, 59, 0.75);
+            --accent: #a78bfa;
+            --secondary: #0ea5e9;
+            --gold: #fbbf24;
+            --text-main: #ffffff;
+            --text-muted: #cbd5e1;
+            /* Brighter silver */
+        }
+
+        body {
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', sans-serif;
+            color: var(--text-main);
+            margin: 0;
+        }
+
+        .glass-card {
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 3rem 2.5rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+            width: 100%;
+            max-width: 420px;
+            text-align: center;
+            border-top: 3px solid var(--gold);
+        }
+
+        .card-title {
+            color: #ffffff !important;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+            font-weight: 800;
+        }
+
+        .form-control {
+            background: rgba(15, 23, 42, 0.85) !important;
+            border: 1px solid rgba(255, 255, 255, 0.2) !important;
+            color: white !important;
+            border-radius: 12px;
+            padding: 12px;
+        }
+
+        .btn-brand {
+            background: linear-gradient(45deg, var(--accent), var(--secondary));
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            padding: 12px;
+            color: #000 !important;
+        }
+
+        .gold-link {
+            color: var(--gold);
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        label.bright-label {
+            color: #cbd5e1 !important;
+            font-weight: 700;
+            display: block;
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="glass-card">
+        <div class="mb-4">
+            <span style="font-size: 3.5rem;">🌍</span>
+            <h2 class="card-title mt-2 mb-1">Welcome Back</h2>
+            <p style="color: var(--text-muted); font-weight: 500;">Log in to your travel hub</p>
+        </div>
+
+        <form th:action="@{/login}" method="post">
+            <div class="text-start mb-3">
+                <label class="small bright-label">Username</label>
+                <input type="text" class="form-control" name="username" required autofocus>
+            </div>
+            <div class="text-start mb-4">
+                <label class="small bright-label">Password</label>
+                <input type="password" class="form-control" name="password" required>
+            </div>
+            <button class="btn btn-brand w-100 mb-3" type="submit">Log In ✈️</button>
+        </form>
+
+        <p class="small mt-4 mb-0" style="color: var(--text-muted); font-weight: 500;">
+            Don't have an account? <a th:href="@{/register}" class="gold-link ms-1">Sign up</a>
+        </p>
+    </div>
+</body>
+
+</html>
